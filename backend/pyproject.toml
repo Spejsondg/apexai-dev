@@ -1,0 +1,49 @@
+[tool.poetry]
+name = "apexai-dev"
+version = "0.1.0"
+description = "ApexAI Dev - Autonomous Multi-Agent AI Development Assistant for ApexOS"
+authors = ["ApexAI Team"]
+readme = "../README.md"
+packages = [{include = "app"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.115.0"
+uvicorn = {extras = ["standard"], version = "^0.30.0"}
+websockets = "^13.0"
+pydantic = "^2.9.0"
+pydantic-settings = "^2.5.0"
+langgraph = "^0.2.0"
+langchain = "^0.3.0"
+langchain-google-genai = "^2.0.0"
+langchain-community = "^0.3.0"
+chromadb = "^0.5.0"
+neo4j = "^5.25.0"
+redis = "^5.1.0"
+tree-sitter = "^0.23.0"
+tree-sitter-c-sharp = "^0.23.0"
+docker = "^7.1.0"
+httpx = "^0.27.0"
+python-dotenv = "^1.0.0"
+aiofiles = "^24.1.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.24.0"
+ruff = "^0.6.0"
+mypy = "^1.11.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

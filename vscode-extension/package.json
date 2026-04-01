@@ -1,0 +1,124 @@
+{
+  "name": "apexai-dev",
+  "displayName": "ApexAI Dev",
+  "description": "Autonomous Multi-Agent AI Development Assistant for ApexOS (.NET/C#)",
+  "version": "0.1.0",
+  "publisher": "apexai",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Machine Learning",
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:csharp",
+    "workspaceContains:**/*.csproj"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "apexai.openChat",
+        "title": "ApexAI: Open Command Center",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "apexai.sendMessage",
+        "title": "ApexAI: Send Message"
+      },
+      {
+        "command": "apexai.indexProject",
+        "title": "ApexAI: Index Project"
+      },
+      {
+        "command": "apexai.showStatus",
+        "title": "ApexAI: Show System Status"
+      },
+      {
+        "command": "apexai.acceptDiff",
+        "title": "ApexAI: Accept Changes"
+      },
+      {
+        "command": "apexai.rejectDiff",
+        "title": "ApexAI: Reject Changes"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "apexai-sidebar",
+          "title": "ApexAI Dev",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "apexai-sidebar": [
+        {
+          "type": "webview",
+          "id": "apexai.chatView",
+          "name": "Command Center"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ApexAI Dev",
+      "properties": {
+        "apexai.serverUrl": {
+          "type": "string",
+          "default": "http://localhost:8000",
+          "description": "URL of the ApexAI backend server"
+        },
+        "apexai.wsUrl": {
+          "type": "string",
+          "default": "ws://localhost:8000/ws",
+          "description": "WebSocket URL for real-time communication"
+        },
+        "apexai.autoSendDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically send LSP diagnostics to AI"
+        },
+        "apexai.autoSendDebugEvents": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically send debug exceptions to AI"
+        },
+        "apexai.language": {
+          "type": "string",
+          "default": "pl",
+          "enum": ["pl", "en"],
+          "description": "UI language (pl = Polish, en = English)"
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "apexai.openChat",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.5.10",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  }
+}

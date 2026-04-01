@@ -1,0 +1,93 @@
+# ApexAI Dev - Docker Compose Configuration
+#
+# Starts all services required by ApexAI Dev:
+# - Neo4j (Graph Database for code structure)
+# - ChromaDB (Vector Database for semantic search)
+# - Redis (Session store)
+# - ApexAI Backend (FastAPI server)
+#
+# Usage:
+#   docker compose up -d          # Start all services
+#   docker compose up -d neo4j    # Start only Neo4j
+#   docker compose logs -f backend # Follow backend logs
+
+version: "3.9"
+
+services:
+  # === Graph Database ===
+  neo4j:
+    image: neo4j:5-community
+    container_name: apexai-neo4j
+    ports:
+      - "7474:7474"   # Browser UI
+      - "7687:7687"   # Bolt protocol
+    environment:
+      NEO4J_AUTH: neo4j/apexai-dev
+      NEO4J_PLUGINS: '["apoc"]'
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "apexai-dev", "RETURN 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # === Vector Database ===
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: apexai-chromadb
+    ports:
+      - "8100:8000"
+    environment:
+      ANONYMIZED_TELEMETRY: "false"
+    volumes:
+      - chroma_data:/chroma/chroma
+
+  # === Session Store ===
+  redis:
+    image: redis:7-alpine
+    container_name: apexai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+  # === AI Backend ===
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../docker/services/Dockerfile.backend
+    container_name: apexai-backend
+    ports:
+      - "8000:8000"
+    environment:
+      APEXAI_NEO4J_URI: bolt://neo4j:7687
+      APEXAI_NEO4J_USER: neo4j
+      APEXAI_NEO4J_PASSWORD: apexai-dev
+      APEXAI_CHROMA_HOST: chromadb
+      APEXAI_CHROMA_PORT: 8000
+      APEXAI_REDIS_URL: redis://redis:6379/0
+      APEXAI_DEBUG: "true"
+    volumes:
+      - ../backend:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  chroma_data:
+  redis_data:
